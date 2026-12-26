@@ -1,0 +1,903 @@
+
+<html lang="km">
+ 
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/plp.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self)" />
+    <meta name="google" content="notranslate" />
+ 
+    <!-- Content Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:;
+    img-src 'self' data: blob: http: https: https://www.googletagmanager.com https://www.google-analytics.com;
+    connect-src 'self' ws: wss: http: https: https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://plp.moeys.gov.kh https://media.moeys.gov.kh https://www.googletagmanager.com https://cdnjs.cloudflare.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://www.youtube.com http://www.youtube.com https://s.ytimg.com;
+    worker-src 'self' blob: https://plp.moeys.gov.kh;
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;
+    font-src 'self' data: https://cdnjs.cloudflare.com;
+    media-src 'self' data: blob: http: https: https://media.moeys.gov.kh;
+    frame-src 'self' https://www.youtube.com https://challenges.cloudflare.com;
+    object-src 'none';
+    base-uri 'self';
+    form-action 'self';
+  " />
+ 
+    <!-- Google Search Console ownership verification for https://plp.moeys.gov.kh.
+       Must stay in <head> and stay deployed — Google re-checks it periodically and
+       un-verifies the property if it disappears. The HTML-file method can't be used
+       here: Cloudflare Workers Assets `html_handling: "auto-trim"` 307-redirects
+       /<token>.html to /<token>, and Google rejects the redirect. -->
+    <meta name="google-site-verification" content="xj4zorqKnS1jjICnEoDVSGlg7IOwgB6Y6xyu2hGy8Ys" />
+ 
+    <!-- SEO — kept in sync with src/constants/seo.constants.js.
+       The canonical below is the homepage default; every SPA route is served this
+       same shell, so components/common/CanonicalLink.jsx rewrites it per-path on
+       render. Without that, /gateway would declare itself a duplicate of /. -->
+    <title>ថ្នាលបឋម | Primary Learning Platform — ក្រសួងអប់រំ យុវជន និងកីឡា</title>
+    <meta name="description" content="កម្មវិធីសិក្សាថ្នាលបឋម — ថ្នាលសិក្សាឌីជីថលរបស់ក្រសួងអប់រំ យុវជន និងកីឡា សម្រាប់សិស្ស គ្រូបង្រៀន និងនាយកសាលាបឋមសិក្សា។ មេរៀន លំហាត់ វីដេអូ សៀវភៅ និងការប្រឡង។" />
+    <link rel="canonical" href="https://plp.moeys.gov.kh/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+ 
+    <!-- Open Graph — controls the preview card when the link is shared on
+       Facebook / Messenger / Telegram, which is how most users receive it. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ថ្នាលបឋម" />
+    <meta property="og:locale" content="km_KH" />
+    <meta property="og:title" content="ថ្នាលបឋម | Primary Learning Platform — ក្រសួងអប់រំ យុវជន និងកីឡា" />
+    <meta property="og:description" content="កម្មវិធីសិក្សាថ្នាលបឋម — ថ្នាលសិក្សាឌីជីថលរបស់ក្រសួងអប់រំ យុវជន និងកីឡា សម្រាប់សិស្ស គ្រូបង្រៀន និងនាយកសាលាបឋមសិក្សា។" />
+    <meta property="og:url" content="https://plp.moeys.gov.kh/" />
+    <meta property="og:image" content="https://plp.moeys.gov.kh/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ថ្នាលបឋម — Primary Learning Platform" />
+ 
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ថ្នាលបឋម | Primary Learning Platform" />
+    <meta name="twitter:description" content="កម្មវិធីសិក្សាថ្នាលបឋម — ថ្នាលសិក្សាឌីជីថលរបស់ក្រសួងអប់រំ យុវជន និងកីឡា សម្រាប់សិស្ស គ្រូបង្រៀន និងនាយកសាលាបឋមសិក្សា។" />
+    <meta name="twitter:image" content="https://plp.moeys.gov.kh/og-image.png" />
+    <meta name="twitter:image:alt" content="ថ្នាលបឋម — Primary Learning Platform" />
+ 
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#f3e9dc" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ថ្នាលបឋម" />
+    <meta name="msapplication-TileColor" content="#053463" />
+    <meta name="msapplication-tap-highlight" content="no" />
+    <!-- Stops iOS from auto-linking digit runs (scores, exam IDs) as phone numbers. -->
+    <meta name="format-detection" content="telephone=no" />
+ 
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+ 
+    <!-- Apple Touch Icon — must be an opaque PNG: iOS ignores SVG here entirely
+       (the old /plp.svg links made add-to-home-screen fall back to a page
+       screenshot). One 180×180 serves all devices; iOS scales it down.
+       Regenerate with scripts/generate-pwa-icons.mjs when the logo changes. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+ 
+    <!-- iOS launch screens. Safari shows a blank screen while a home-screen app
+       boots unless an exact-match startup image exists for the device, so every
+       supported device class needs its own pair (portrait + landscape).
+       device-width/height stay at PORTRAIT CSS points in both media queries —
+       iOS reports them orientation-independently. The images are generated by
+       scripts/generate-pwa-icons.mjs from the same table (SPLASH_DEVICES);
+       keep the two lists in sync. -->
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-640x1136.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-1136x640.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-750x1334.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-1334x750.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1242x2208.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2208x1242.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1125x2436.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2436x1125.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1170x2532.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2532x1170.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2556x1179.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1206x2622.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2622x1206.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-828x1792.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-1792x828.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1242x2688.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2688x1242.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1284x2778.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2778x1284.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1290x2796.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2796x1290.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1320x2868.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-2868x1320.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1536x2048.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2048x1536.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1488x2266.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2266x1488.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1620x2160.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2160x1620.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1640x2360.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2360x1640.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1668x2224.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2224x1668.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1668x2388.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2388x1668.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1668x2420.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2420x1668.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-2048x2732.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2732x2048.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-2064x2752.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2752x2064.png" />
+ 
+    <style>
+        #root {
+            min-height: 100vh;
+            min-height: 100dvh
+        }
+    </style>
+ 
+    <link rel="dns-prefetch" href="https://media.moeys.gov.kh" />
+    <link rel="dns-prefetch" href="https://api.plpedtech.com" />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+    <link rel="preconnect" href="https://media.moeys.gov.kh" />
+    <link rel="preconnect" href="https://api.plpedtech.com" crossorigin />
+ 
+    <!-- Structured data: identifies the site as an official MoEYS education
+       platform so Google can attach a knowledge panel and sitelinks rather than
+       treating it as an unaffiliated .com. -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [{
+                    "@type": "EducationalOrganization",
+                    "@id": "https://plp.moeys.gov.kh/#organization",
+                    "name": "ថ្នាលបឋម",
+                    "alternateName": "Primary Learning Platform",
+                    "url": "https://plp.moeys.gov.kh/",
+                    "logo": "https://plp.moeys.gov.kh/og-image.png",
+                    "parentOrganization": {
+                        "@type": "GovernmentOrganization",
+                        "name": "ក្រសួងអប់រំ យុវជន និងកីឡា",
+                        "alternateName": "Ministry of Education, Youth and Sport",
+                        "url": "https://www.moeys.gov.kh/"
+                    },
+                    "areaServed": {
+                        "@type": "Country",
+                        "name": "Cambodia"
+                    }
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://plp.moeys.gov.kh/#website",
+                    "url": "https://plp.moeys.gov.kh/",
+                    "name": "ថ្នាលបឋម",
+                    "description": "កម្មវិធីសិក្សាថ្នាលបឋម — ថ្នាលសិក្សាឌីជីថលរបស់ក្រសួងអប់រំ យុវជន និងកីឡា សម្រាប់សិស្ស គ្រូបង្រៀន និងនាយកសាលាបឋមសិក្សា។",
+                    "inLanguage": "km",
+                    "publisher": {
+                        "@id": "https://plp.moeys.gov.kh/#organization"
+                    }
+                }
+            ]
+        }
+    </script>
+    <script type="module" crossorigin src="/assets/index-PGuLDc-e.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-loader-DvjzSk9k.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-core-DAaL4x4h.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-ui-D8KIDnFP.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-crypto-BzPJiRUK.js">
+    <link rel="stylesheet" crossorigin href="/assets/vendor-ui-CiRRFIKX.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-BI_ksU-k.css">
+</head>
+ 
+<body>
+    <div id="root">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #f3e9dc; font-family: sans-serif;">
+            <!-- LCP logo inlined (was <img src="/plp.svg">). Inlining removes the
+           network round-trip so the splash logo — the largest above-the-fold
+           element — paints with the initial HTML instead of waiting on a fetch
+           (which competes with the JS bundle) or on React to boot. This is the
+           element the RUM reported as the 5–8s LCP. -->
+            <svg width="80" height="80" viewBox="0 0 2048 2048" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ថ្នាលបឋម" style="margin-bottom: 20px; animation: pulse 2s infinite;">
+                <rect width="2048" height="2048" fill="white" />
+                <g transform="translate(204.8, 204.8) scale(0.8)">
+                    <path fill="rgb(95,77,191)" d="M 574.259 688.759 C 644.887 620.686 764.911 604.114 841.777 671.215 C 853.618 681.551 868.997 694.045 876.794 707.856 C 886.116 716.113 900.478 744.656 903.87 756.734 C 912.158 786.248 913.359 819.628 916.847 850.127 C 919.266 889.544 899.714 949.299 890.028 988.299 C 886.969 1000.61 881.384 1014.32 878.598 1026.84 C 877.807 1030.39 878.934 1031.82 880.736 1034.67 C 898.783 1058.38 926.697 1092.96 941.44 1117.22 C 934.381 1121.46 927.569 1126.11 921.039 1131.13 C 886.554 1157.67 861.34 1195.04 855.464 1238.68 C 904.528 1237.55 955.18 1239.21 1004.32 1238.54 C 1023.64 1238.28 1050.28 1239.62 1069.01 1238.25 C 1065.51 1249.74 1058.88 1265.83 1054.46 1277.33 C 1045.09 1301.12 1035.97 1325.01 1027.1 1349 C 976.62 1348.34 922.556 1348.91 872.032 1349.32 C 907.134 1409.85 973.916 1447.06 1044.33 1439.06 C 1091.1 1433.81 1133.75 1409.85 1162.57 1372.65 C 1219.55 1299.87 1206.3 1189.95 1131.94 1134.05 C 1125.01 1128.84 1118.05 1123.54 1111.18 1118.24 C 1117.23 1106.73 1131.3 1086.96 1138.87 1075.67 C 1146.37 1064.49 1158.6 1044.45 1166.63 1034.51 C 1173 1020.57 1150.78 1021.75 1162.25 1005.28 C 1197.72 955.443 1231.71 904.567 1264.15 852.716 C 1265.64 849.628 1266.62 846.207 1267.71 842.927 C 1269.74 837.355 1303.62 789.978 1309.18 782.038 C 1342.1 735.23 1374.7 688.194 1406.96 640.934 C 1416.26 645.819 1433.14 657.779 1442.19 663.91 C 1506.82 707.658 1564.76 760.551 1614.2 820.936 C 1741.92 976.594 1790.53 1164.85 1769.89 1363.75 C 1749.49 1560.43 1652.7 1722.9 1501.35 1847.88 C 1338.61 1982.25 1149.14 2031.24 940.268 2010.95 C 737.009 1991.21 566.438 1890.29 437.079 1733.92 C 309.198 1579.34 261.799 1391.21 282.257 1192.99 C 303.53 986.887 407.143 825.347 565.882 696.247 C 568.952 693.202 570.874 691.442 574.259 688.759 z" />
+                    <path fill="rgb(254,104,0)" d="M 574.259 688.759 C 644.887 620.686 764.911 604.114 841.777 671.215 C 853.618 681.551 868.997 694.045 876.794 707.856 C 886.116 716.113 900.478 744.656 903.87 756.734 C 912.158 786.248 913.359 819.628 916.847 850.127 C 919.266 889.544 899.714 949.299 890.028 988.299 C 886.969 1000.61 881.384 1014.32 878.598 1026.84 C 877.807 1030.39 878.934 1031.82 880.736 1034.67 C 898.783 1058.38 926.697 1092.96 941.44 1117.22 C 934.381 1121.46 927.569 1126.11 921.039 1131.13 C 886.554 1157.67 861.34 1195.04 855.464 1238.68 C 904.528 1237.55 955.18 1239.21 1004.32 1238.54 C 1023.64 1238.28 1050.28 1239.62 1069.01 1238.25 C 1065.51 1249.74 1058.88 1265.83 1054.46 1277.33 C 1045.09 1301.12 1035.97 1325.01 1027.1 1349 C 976.62 1348.34 922.556 1348.91 872.032 1349.32 C 907.134 1409.85 973.916 1447.06 1044.33 1439.06 C 1091.1 1433.81 1133.75 1409.85 1162.57 1372.65 C 1219.55 1299.87 1206.3 1189.95 1131.94 1134.05 C 1125.01 1128.84 1118.05 1123.54 1111.18 1118.24 C 1117.23 1106.73 1131.3 1086.96 1138.87 1075.67 C 1146.37 1064.49 1158.6 1044.45 1166.63 1034.51 C 1173 1020.57 1150.78 1021.75 1162.25 1005.28 C 1197.72 955.443 1231.71 904.567 1264.15 852.716 C 1265.64 849.628 1266.62 846.207 1267.71 842.927 C 1306.26 872.504 1344.83 896.093 1381.24 929.958 C 1476.43 1018.5 1529.26 1131.41 1532.66 1262.21 C 1535.73 1380.57 1495.39 1501.84 1414.88 1590.43 C 1317.75 1692.8 1204.06 1747.44 1062.76 1751.69 C 946.507 1755.89 831.645 1725.28 732.899 1663.78 C 710.288 1649.39 687.485 1633.01 667.973 1614.47 C 503.209 1457.93 468.315 1166.94 594.702 977.344 C 606.922 959.012 622.7 941.735 637.797 925.799 C 588.553 908.621 560.786 880.539 547.156 829.355 C 533.682 778.759 539.949 741.114 565.882 696.247 C 568.952 693.202 570.874 691.442 574.259 688.759 z" />
+                    <path fill="rgb(147,208,81)" d="M 1166.63 1034.51 C 1172.25 1033.57 1177.92 1038.26 1182.75 1041.72 C 1247.15 1087.97 1303.46 1162.96 1315.55 1242.44 C 1325.55 1309.97 1308.49 1378.71 1268.09 1433.74 C 1215.23 1505.15 1142.07 1535.17 1055.62 1541.15 C 979.673 1546.4 916.754 1530.58 855.461 1484.27 C 736.78 1394.61 710.815 1225.88 802.377 1106 C 824.238 1077.93 850.74 1053.8 880.736 1034.67 C 898.783 1058.38 926.697 1092.96 941.44 1117.22 C 934.381 1121.46 927.569 1126.11 921.039 1131.13 C 886.554 1157.67 861.34 1195.04 855.464 1238.68 C 904.528 1237.55 955.18 1239.21 1004.32 1238.54 C 1023.64 1238.28 1050.28 1239.62 1069.01 1238.25 C 1065.51 1249.74 1058.88 1265.83 1054.46 1277.33 C 1045.09 1301.12 1035.97 1325.01 1027.1 1349 C 976.62 1348.34 922.556 1348.91 872.032 1349.32 C 907.134 1409.85 973.916 1447.06 1044.33 1439.06 C 1091.1 1433.81 1133.75 1409.85 1162.57 1372.65 C 1219.55 1299.87 1206.3 1189.95 1131.94 1134.05 C 1125.01 1128.84 1118.05 1123.54 1111.18 1118.24 C 1117.23 1106.73 1131.3 1086.96 1138.87 1075.67 C 1146.37 1064.49 1158.6 1044.45 1166.63 1034.51 z" />
+                    <path fill="rgb(254,253,253)" d="M 874.383 713.113 C 874.953 709.006 871.648 704.738 869.261 701.709 L 871.413 702.999 C 872.316 705.408 874.594 706.425 876.794 707.856 C 886.116 716.113 900.478 744.656 903.87 756.734 C 912.158 786.248 913.359 819.628 916.847 850.127 C 919.266 889.544 899.714 949.299 890.028 988.299 C 886.969 1000.61 881.384 1014.32 878.598 1026.84 C 877.807 1030.39 878.934 1031.82 880.736 1034.67 C 850.74 1053.8 824.238 1077.93 802.377 1106 C 710.815 1225.88 736.78 1394.61 855.461 1484.27 C 916.754 1530.58 979.673 1546.4 1055.62 1541.15 C 1142.07 1535.17 1215.23 1505.15 1268.09 1433.74 C 1308.49 1378.71 1325.55 1309.97 1315.55 1242.44 C 1303.46 1162.96 1247.15 1087.97 1182.75 1041.72 C 1177.92 1038.26 1172.25 1033.57 1166.63 1034.51 C 1173 1020.57 1150.78 1021.75 1162.25 1005.28 C 1168.29 1010.69 1192.15 1025.21 1201.28 1031.97 C 1241.54 1061.74 1275.59 1094.67 1300.05 1138.77 C 1336.12 1203.82 1343.81 1289.51 1322.8 1360.48 C 1301.34 1432.43 1246.22 1495.92 1179.95 1530.72 C 1036.8 1605.9 833.802 1547.13 758.872 1401.99 C 711.138 1309.53 711.022 1195.5 749.896 1100.15 C 756.274 1084.5 776.26 1055.68 786.316 1041.01 C 798.47 1023.3 811.358 1006.1 824.946 989.467 C 833.905 978.475 845.283 965.589 853.293 954.181 C 867.413 934.073 879.803 906.413 887.104 882.533 C 899.871 840.777 904.802 793.673 891.849 751.388 C 888.069 739.047 880.505 724.587 874.383 713.113 z" />
+                    <path fill="rgb(254,253,253)" d="M 574.259 688.759 C 582.318 686.828 588.674 677.852 595.833 673.479 C 589.764 679.411 573.766 693.337 573.547 701.097 C 549.09 741.664 544.072 775.457 554.837 822.234 C 562.729 856.531 579.221 885.449 610.048 903.922 C 626.663 914.071 638.229 915.532 655.919 921.567 C 642.938 934.355 625.84 949.875 615.225 963.945 C 572.33 1020.8 547.423 1085.03 534.97 1154.81 C 530.881 1177.73 527.05 1197.22 526.971 1220.8 C 526.497 1361.44 564.343 1496.83 664.961 1599.12 C 689.964 1624.54 711.157 1638.83 740.599 1657.84 C 832.446 1717.16 938.788 1741.6 1047.5 1742.87 C 1184.06 1744.47 1299.99 1692.03 1396.46 1596.35 C 1478.48 1515.01 1523.17 1393.74 1523.88 1278.88 C 1524.65 1153.29 1479.66 1040.74 1390.62 951.634 C 1364.04 925.041 1334.06 901.914 1303.8 879.66 C 1292.32 871.215 1276.6 858.895 1264.15 852.716 C 1265.64 849.628 1266.62 846.207 1267.71 842.927 C 1306.26 872.504 1344.83 896.093 1381.24 929.958 C 1476.43 1018.5 1529.26 1131.41 1532.66 1262.21 C 1535.73 1380.57 1495.39 1501.84 1414.88 1590.43 C 1317.75 1692.8 1204.06 1747.44 1062.76 1751.69 C 946.507 1755.89 831.645 1725.28 732.899 1663.78 C 710.288 1649.39 687.485 1633.01 667.973 1614.47 C 503.209 1457.93 468.315 1166.94 594.702 977.344 C 606.922 959.012 622.7 941.735 637.797 925.799 C 588.553 908.621 560.786 880.539 547.156 829.355 C 533.682 778.759 539.949 741.114 565.882 696.247 C 568.952 693.202 570.874 691.442 574.259 688.759 z" />
+                    <path fill="rgb(238,236,231)" d="M 574.259 688.759 C 644.887 620.686 764.911 604.114 841.777 671.215 C 853.618 681.551 868.997 694.045 876.794 707.856 C 874.594 706.425 872.316 705.408 871.413 702.999 L 869.261 701.709 C 871.648 704.738 874.953 709.006 874.383 713.113 C 870.919 708.959 867.901 703.965 864.381 699.565 C 856.224 689.46 847.042 680.227 836.982 672.014 C 796.319 638.736 756.831 628.112 704.887 633.865 C 650.721 639.865 607.772 658.651 573.547 701.097 C 573.766 693.337 589.764 679.411 595.833 673.479 C 588.674 677.852 582.318 686.828 574.259 688.759 z" />
+                    <path fill="rgb(254,104,0)" d="M 1684.54 34.8349 C 1695.08 47.7961 1707.5 70.4462 1715.14 85.5686 C 1756.91 169.652 1773.73 263.946 1763.58 357.287 C 1757.75 413.469 1742.32 470.511 1709.17 517.031 C 1696.26 535.15 1678.47 554.338 1663.77 571.275 C 1639.36 573.452 1590.82 571.872 1564.88 571.847 L 1375.13 571.811 C 1355.48 571.784 1317.47 570.297 1299.96 571.713 C 1295.88 571.939 1294.25 571.852 1290.16 571.501 C 1264.08 570.144 1228.81 571.16 1202.18 571.159 L 1033.77 571.048 C 1040.15 550.647 1055.18 515.831 1063.48 494.892 L 1116.57 360.86 C 1129.59 328.171 1143.1 296.463 1154.05 263.01 L 1447.11 262.926 L 1528.56 263.045 C 1538.36 263.062 1562.91 263.617 1571.71 262.213 C 1573.94 261.673 1577.38 261.157 1579.73 260.735 C 1571.2 206.405 1562.69 196.681 1538.78 150.625 C 1543.6 145.92 1549.57 141.359 1555.02 137.313 C 1599.23 104.535 1640.89 68.212 1684.54 34.8349 z" />
+                    <path fill="rgb(95,77,191)" d="M 1154.05 263.01 L 1447.11 262.926 L 1528.56 263.045 C 1538.36 263.062 1562.91 263.617 1571.71 262.213 C 1576.94 295.062 1573.96 339.07 1566.38 370.841 C 1501.53 370.805 1434.6 369.939 1369.85 370.953 L 1318.68 500.42 L 1299.52 547.554 C 1296.95 553.916 1291.98 565.295 1290.16 571.501 C 1264.08 570.144 1228.81 571.16 1202.18 571.159 L 1033.77 571.048 C 1040.15 550.647 1055.18 515.831 1063.48 494.892 L 1116.57 360.86 C 1129.59 328.171 1143.1 296.463 1154.05 263.01 z" />
+                    <path fill="rgb(254,253,253)" d="M 1579.73 260.735 C 1586.97 301.089 1582.45 339.805 1573.99 379.349 C 1508.5 380.721 1441.62 379.429 1375.97 379.914 C 1362.19 410.584 1347.83 450.969 1335.1 482.944 C 1324.89 508.608 1308.07 546.931 1299.96 571.713 C 1295.88 571.939 1294.25 571.852 1290.16 571.501 C 1291.98 565.295 1296.95 553.916 1299.52 547.554 L 1318.68 500.42 L 1369.85 370.953 C 1434.6 369.939 1501.53 370.805 1566.38 370.841 C 1573.96 339.07 1576.94 295.062 1571.71 262.213 C 1573.94 261.673 1577.38 261.157 1579.73 260.735 z" />
+                    <path fill="rgb(95,77,191)" d="M 400.477 263.119 L 1014.17 263.199 C 1012.26 270.93 1005.46 287.152 1002.32 295.166 L 978.013 356.445 L 893.708 569.809 C 887.257 572.098 765.842 570.572 750.92 570.571 L 279.258 571.097 C 293.25 530.529 314.078 480.904 330.284 440.195 C 353.503 381.87 376.525 320.964 400.477 263.119 z" />
+                </g>
+            </svg>
+            <div style="color: #053463; font-weight: bold; font-size: 1.2rem;">កំពុងផ្ទុក...</div>
+            <style>
+                @keyframes pulse {
+                    0% {
+                        opacity: 1;
+                        transform: scale(1)
+                    }
+ 
+                    50% {
+                        opacity: .7;
+                        transform: scale(1.1)
+                    }
+ 
+                    to {
+                        opacity: 1;
+                        transform: scale(1)
+                    }
+                }
+            </style>
+        </div>
+    </div>
+    <script>
+        /*
+         * Pre-bundle boot shield. Runs from the HTML shell before any bundled
+         * JavaScript, so it still executes on browsers too old or too broken to run
+         * the app — exactly the devices it exists to observe and rescue. Everything
+         * here MUST stay ES5: a single modern token (a previous version used
+         * optional chaining, Chrome 80+) turns the whole script into a parse error
+         * on old WebViews and silently disables it where it matters most.
+         *
+         * Three duties:
+         *  1. globalThis shim (Chrome 71) — the bundles and their deps reference it.
+         *  2. Boot-error reporter — beacons the FIRST pre-boot failure (parse error,
+         *     missing API, failed entry-chunk fetch) to client-telemetry. Bundled
+         *     telemetry can never see these: it is the thing that failed to load.
+         *  3. Bootstrap watchdog — one automatic SW/cache reset + reload if the app
+         *     has not booted after 20s (stale worker serving a broken shell), without
+         *     risking a reload loop on a genuinely slow or incompatible browser.
+         */
+        (function() {
+            if (typeof window.globalThis === "undefined") window.globalThis = window;
+ 
+            var BEACON_URL = "/api/v1/client-telemetry/beacon";
+            var BOOT_ENTRY_RELOAD_KEY = "plp_boot_entry_reload_attempted";
+            var BOOT_ENTRY_RELOAD_DELAYS = [1200, 4000];
+            var bootErrorReported = false;
+ 
+            window.__plpAppBooted = false;
+ 
+            function shouldAvoidBlobBeacon() {
+                var ua = String(navigator.userAgent || "");
+                return /AppleWebKit/i.test(ua) &&
+                    !/(?:Chrome|Chromium|Edg|OPR|SamsungBrowser)\//i.test(ua);
+            }
+ 
+            function sendBeaconXhr(payload) {
+                try {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open("POST", BEACON_URL, true);
+                    xhr.setRequestHeader("Content-Type", "application/json");
+                    xhr.send(payload);
+                } catch (xhrError) {
+                    /* telemetry remains best effort */ }
+            }
+ 
+            function sendBeaconFetch(payload) {
+                if (!window.fetch) {
+                    sendBeaconXhr(payload);
+                    return;
+                }
+                try {
+                    window.fetch(BEACON_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: payload,
+                        keepalive: true
+                    }).then(function(response) {
+                        if (response && response.status === 415) sendBeaconXhr(payload);
+                    }, function() {
+                        sendBeaconXhr(payload);
+                    });
+                } catch (fetchError) {
+                    sendBeaconXhr(payload);
+                }
+            }
+ 
+            var bootStartedAt = Date.now();
+ 
+            function bootElapsed() {
+                try {
+                    if (window.performance && performance.now) return performance.now();
+                } catch (perfError) {
+                    /* fall through */ }
+                return Date.now() - bootStartedAt;
+            }
+ 
+            /**
+             * Real, measured network conditions — taken from timings the browser
+             * already recorded for assets this page had to fetch anyway. Costs zero
+             * extra bytes and adds no delay, so it cannot make a slow load slower.
+             *
+             * This exists because navigator.connection is too coarse to act on:
+             * effectiveType is an RTT bucket where "4g" means only "RTT under ~270ms",
+             * and downlink is rounded to 25kbps steps and falls back to the connection
+             * technology when no real measurement exists. Resource Timing reports the
+             * bytes that actually crossed the wire.
+             *
+             * Throughput is aggregate wall-clock — total transferred bytes over the
+             * span they arrived in — so parallel requests are accounted for, which is
+             * what page-load speed actually means to a user. Entries with
+             * transferSize 0 came from cache (or are cross-origin without
+             * Timing-Allow-Origin); they are counted separately and never treated as
+             * infinitely fast.
+             */
+            function measureBootNetwork() {
+                var out = {
+                    kbps: 0,
+                    ttfb: 0,
+                    dns: 0,
+                    tcp: 0,
+                    bytes: 0,
+                    n: 0,
+                    cached: 0,
+                    lastEnd: 0
+                };
+                try {
+                    if (!window.performance || !performance.getEntriesByType) return out;
+ 
+                    var nav = (performance.getEntriesByType("navigation") || [])[0];
+                    if (nav) {
+                        out.ttfb = Math.round(nav.responseStart);
+                        out.dns = Math.round(nav.domainLookupEnd - nav.domainLookupStart);
+                        out.tcp = Math.round(nav.connectEnd - nav.connectStart);
+                    } else if (performance.timing && performance.timing.navigationStart) {
+                        // Safari before 15 has no PerformanceNavigationTiming entry.
+                        var t = performance.timing;
+                        out.ttfb = t.responseStart - t.navigationStart;
+                        out.dns = t.domainLookupEnd - t.domainLookupStart;
+                        out.tcp = t.connectEnd - t.connectStart;
+                    }
+ 
+                    var entries = performance.getEntriesByType("resource") || [];
+                    var first = Infinity;
+                    for (var i = 0; i < entries.length; i++) {
+                        var entry = entries[i];
+                        if (!entry.transferSize) {
+                            if (entry.decodedBodySize) out.cached++;
+                            continue;
+                        }
+                        out.bytes += entry.transferSize;
+                        out.n++;
+                        if (entry.startTime < first) first = entry.startTime;
+                        if (entry.responseEnd > out.lastEnd) out.lastEnd = entry.responseEnd;
+                    }
+                    if (nav && nav.transferSize) {
+                        out.bytes += nav.transferSize;
+                        first = 0;
+                        if (nav.responseEnd > out.lastEnd) out.lastEnd = nav.responseEnd;
+                    }
+                    // bytes * 8 bits over a span in milliseconds is already kbit/s.
+                    if (out.bytes > 0 && out.lastEnd > first) {
+                        out.kbps = Math.round((out.bytes * 8) / (out.lastEnd - first));
+                    }
+                } catch (measureError) {
+                    /* telemetry must never break boot */ }
+                return out;
+            }
+ 
+            function describeNetwork(measured) {
+                var connection = navigator.connection || {};
+                var parts = [];
+                if (measured.kbps) parts.push("kbps=" + measured.kbps);
+                if (measured.ttfb) parts.push("ttfb=" + measured.ttfb);
+                if (measured.dns) parts.push("dns=" + measured.dns);
+                if (measured.tcp) parts.push("tcp=" + measured.tcp);
+                parts.push("kb=" + Math.round(measured.bytes / 1024));
+                parts.push("n=" + measured.n);
+                parts.push("cache=" + measured.cached);
+                // Kept as a cross-check on the measured figures, no longer the signal.
+                if (connection.effectiveType) parts.push("et=" + connection.effectiveType);
+                if (navigator.onLine === false) parts.push("offline");
+                return parts.join(" ").slice(0, 120);
+            }
+ 
+            function reportBootError(fields) {
+                // A caller passing its own guardKey is reporting a distinct stage of the
+                // same boot, so it must not be swallowed by the first stage's guard.
+                var guardKey = fields.guardKey || "plp_boot_error_reported";
+                var sharesDefaultGuard = !fields.guardKey;
+                if (window.__plpAppBooted) return;
+                if (sharesDefaultGuard && bootErrorReported) return;
+                try {
+                    if (sessionStorage.getItem(guardKey)) return;
+                    sessionStorage.setItem(guardKey, "1");
+                } catch (storageError) {
+                    /* no storage: still report once per load */ }
+                if (sharesDefaultGuard) bootErrorReported = true;
+ 
+                var payload;
+                try {
+                    payload = JSON.stringify({
+                        // "client-error", not a new type: the backend DTO whitelists types.
+                        // component distinguishes these in Loki (|= "bootReporter").
+                        type: "client-error",
+                        component: "bootReporter",
+                        eventId: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
+                        // The network detail used to be appended here, which split one
+                        // condition into a distinct message per connection class and made it
+                        // ungroupable. It now travels in `network`, so the message is stable.
+                        message: String(fields.message || "").slice(0, 700),
+                        errorName: fields.errorName ? String(fields.errorName).slice(0, 120) : undefined,
+                        reason: fields.reason ? String(fields.reason).slice(0, 60) : undefined,
+                        network: describeNetwork(fields.measured || measureBootNetwork()),
+                        stack: fields.stack ? String(fields.stack).slice(0, 4000) : undefined,
+                        url: location.origin + location.pathname,
+                        build: "1798302480000",
+                        release: "2.104.1",
+                        commit: "5d324f79788b4e74057be9edd18a94cf5be9050c"
+                    });
+                } catch (jsonError) {
+                    return;
+                }
+ 
+                try {
+                    // WebKit can drop the JSON Blob Content-Type when sendBeacon passes
+                    // through a service worker. Explicit fetch avoids the resulting 415.
+                    if (shouldAvoidBlobBeacon()) {
+                        sendBeaconFetch(payload);
+                        return;
+                    }
+                    if (navigator.sendBeacon) {
+                        try {
+                            if (navigator.sendBeacon(BEACON_URL, new Blob([payload], {
+                                    type: "application/json"
+                                }))) return;
+                        } catch (beaconError) {
+                            /* some WebViews expose sendBeacon but throw */ }
+                    }
+                    sendBeaconFetch(payload);
+                } catch (sendError) {
+                    /* reporting must never break boot */ }
+            }
+ 
+            function retryBootAsset(target, tag, assetUrl) {
+                if (!target.parentNode || assetUrl.indexOf("_plp_boot_retry") !== -1) {
+                    return false;
+                }
+ 
+                if (tag === "link" && target.rel === "stylesheet") {
+                    var separator = assetUrl.indexOf("?") === -1 ? "?" : "&";
+                    var retryUrl =
+                        assetUrl + separator + "_plp_boot_retry=" + String(Date.now());
+                    var retryLink = document.createElement("link");
+                    retryLink.rel = "stylesheet";
+                    retryLink.href = retryUrl;
+                    if (target.crossOrigin) retryLink.crossOrigin = target.crossOrigin;
+                    target.parentNode.appendChild(retryLink);
+                    return true;
+                }
+ 
+                // A failed ES module is cached as failed in the page's module map, so
+                // reload the document. Two bounded
+                // attempts with backoff give an interrupted mobile transfer time to
+                // recover while preserving the worker and every good cached response.
+                if (tag === "script") {
+                    if (window.__plpBootRetryPending) return true;
+                    var attempt;
+                    try {
+                        attempt = parseInt(
+                            sessionStorage.getItem(BOOT_ENTRY_RELOAD_KEY) || "0",
+                            10
+                        );
+                        if (isNaN(attempt)) attempt = 0;
+                        if (attempt >= BOOT_ENTRY_RELOAD_DELAYS.length) return false;
+                        sessionStorage.setItem(BOOT_ENTRY_RELOAD_KEY, String(attempt + 1));
+                    } catch (storageError) {
+                        // Without a durable bounded counter, reloading risks a loop.
+                        return false;
+                    }
+                    window.__plpBootRetryPending = true;
+                    window.__plpBootRetryWatchdogDeferrals = 0;
+                    window.setTimeout(function() {
+                        if (window.__plpAppBooted || window.__plpBootTerminal) {
+                            window.__plpBootRetryPending = false;
+                            return;
+                        }
+                        var pageSeparator =
+                            location.href.indexOf("?") === -1 ? "?" : "&";
+                        try {
+                            // Keep the pending flag through pagehide. A slow replacement
+                            // leaves the old document alive briefly, and the generic
+                            // watchdog must not destroy caches during that interval.
+                            location.replace(
+                                location.href +
+                                pageSeparator +
+                                "_plp_boot_retry=" +
+                                String(Date.now())
+                            );
+                        } catch (navigationError) {
+                            window.__plpBootRetryPending = false;
+                            reportBootError({
+                                message: "entry retry navigation failed",
+                                errorName: "BootNavigationError",
+                                reason: "boot-entry-failed"
+                            });
+                            showBootFailure();
+                        }
+                    }, BOOT_ENTRY_RELOAD_DELAYS[attempt]);
+                    return true;
+                }
+ 
+                return false;
+            }
+ 
+            // capture=true: script/link load failures do not bubble — they reach
+            // window only in the capture phase, with the element as event.target.
+            window.addEventListener("error", function(event) {
+                if (window.__plpAppBooted) return;
+                var target = event.target;
+                if (target && target !== window && (target.src || target.href)) {
+                    var assetUrl = String(target.src || target.href);
+                    // Same-origin only: a blocked third-party script is not a boot failure.
+                    if (assetUrl.indexOf(location.origin) !== 0) return;
+                    var tag = (target.tagName || "").toLowerCase();
+                    var kind = tag === "link" ? (target.rel || "link") : tag;
+ 
+                    // modulepreload/preload are speculative hints. Their failure does not
+                    // mean the later real import failed, and Vite emits vite:preloadError
+                    // if a dynamic import actually cannot load. Images are not executable
+                    // boot dependencies either. Reporting either class as a crashed app
+                    // produced most rollout-time "client errors" despite successful boot.
+                    if (
+                        tag === "img" ||
+                        (tag === "link" &&
+                            (target.rel === "modulepreload" ||
+                                target.rel === "preload" ||
+                                target.rel === "prefetch"))
+                    ) {
+                        return;
+                    }
+ 
+                    // A dropped first request on a school network is not proof of a stale
+                    // worker. Retry a stylesheet in place or reload a modern entry once
+                    // without deleting good caches. Only the retry's failure is terminal
+                    // enough to report/reset.
+                    if (retryBootAsset(target, tag, assetUrl)) return;
+ 
+                    var failureReason =
+                        tag === "script" ?
+                        "boot-entry-failed" :
+                        tag === "link" && target.rel === "stylesheet" ?
+                        "boot-style-failed" :
+                        undefined;
+ 
+                    // A STALE BUILD LOOKS EXACTLY LIKE A NETWORK FAILURE HERE, and this is
+                    // why boot-style-failed was the one failure reason whose median
+                    // bandwidth (458 kbps) sat far ABOVE every other reason: it was never
+                    // bandwidth.
+                    //
+                    // `not_found_handling: "single-page-application"` applies to /assets/*
+                    // too, so once a deploy replaces a hashed file, an older client asking
+                    // for its stylesheet gets **HTTP 200 with content-type text/html** —
+                    // the SPA shell — instead of a 404. Verified live: a hash that never
+                    // existed returns 200 + text/html, while the current stylesheet
+                    // returns text/css. The browser gets HTML where CSS belongs, the link
+                    // errors, the in-place retry re-requests the same dead URL and gets
+                    // the same HTML, and we report a terminal dead end.
+                    //
+                    // We cannot fix this at the edge: /assets/* must never be listed in
+                    // run_worker_first (it would bill ~19.2M requests/day and blow the
+                    // free tier), and _redirects precedence over existing files is not
+                    // documented, so a `/assets/* 404` rule risks shadowing LIVE assets.
+                    //
+                    // So detect it client-side. content-type is definitive: HTML back from
+                    // a .css/.js URL means the asset is GONE, which is a stale build, not
+                    // a dropped transfer — and the cure is the document reload the script
+                    // path already performs, because fresh HTML carries the NEW hashes.
+                    // Reusing BOOT_ENTRY_RELOAD_KEY keeps it inside the existing bounded
+                    // budget so this can never become a reload loop.
+                    if (
+                        (tag === "link" || tag === "script") &&
+                        typeof window.fetch === "function" &&
+                        !window.__plpStaleBuildChecked
+                    ) {
+                        window.__plpStaleBuildChecked = true;
+                        try {
+                            window
+                                .fetch(assetUrl, {
+                                    cache: "no-store"
+                                })
+                                .then(function(response) {
+                                    var contentType =
+                                        (response.headers &&
+                                            response.headers.get("content-type")) ||
+                                        "";
+                                    if (contentType.indexOf("text/html") === -1) return;
+                                    var attempt;
+                                    try {
+                                        attempt = parseInt(
+                                            sessionStorage.getItem(BOOT_ENTRY_RELOAD_KEY) || "0",
+                                            10
+                                        );
+                                        if (isNaN(attempt)) attempt = 0;
+                                        if (attempt >= BOOT_ENTRY_RELOAD_DELAYS.length) return;
+                                        sessionStorage.setItem(
+                                            BOOT_ENTRY_RELOAD_KEY,
+                                            String(attempt + 1)
+                                        );
+                                    } catch (storageError) {
+                                        return;
+                                    }
+                                    reportBootError({
+                                        // Its OWN guardKey. The synchronous BootAssetError report
+                                        // below fires FIRST and would otherwise claim the shared
+                                        // default guard, swallowing this one — so the reload would
+                                        // happen with NO telemetry and this whole path would be
+                                        // invisible in Loki. Caught by bootShield.test.js.
+                                        guardKey: "plp_boot_stale_build_reported",
+                                        message: "stale build detected, asset served as HTML: " + assetUrl,
+                                        errorName: "BootStaleBuildError",
+                                        reason: "stale-build-reload"
+                                    });
+                                    var sep = location.href.indexOf("?") === -1 ? "?" : "&";
+                                    location.replace(
+                                        location.href + sep + "_plp_boot_retry=" + String(Date.now())
+                                    );
+                                })
+                                .catch(function() {});
+                        } catch (fetchError) {}
+                    }
+ 
+                    reportBootError({
+                        message: "boot asset failed to load [" + kind + "]: " + assetUrl,
+                        errorName: "BootAssetError",
+                        reason: failureReason
+                    });
+                    if (tag === "script") {
+                        // The edge may have returned 200 while a radio dropped the body.
+                        // Clearing the worker and cache makes that user download even more.
+                        // Keep good state and hand control back to the user after the two
+                        // bounded, cache-preserving retries above.
+                        showBootFailure();
+                    }
+                    return;
+                }
+                var message = event.message || (event.error && event.error.message) || "";
+                if (!message || /^Script error/.test(message)) return;
+                // Other-origin files are extension/WebView-injected code, not ours.
+                if (event.filename && event.filename.indexOf("http") === 0 &&
+                    event.filename.indexOf(location.origin) !== 0) return;
+                var bootError = {
+                    message: message,
+                    errorName: event.error && event.error.name,
+                    stack: event.error && event.error.stack
+                };
+                reportBootError(bootError);
+            }, true);
+ 
+            if ("onunhandledrejection" in window) {
+                window.addEventListener("unhandledrejection", function(event) {
+                    if (window.__plpAppBooted) return;
+                    var reason = event.reason;
+                    reportBootError({
+                        message: (reason && reason.message) || String(reason || "unhandled rejection"),
+                        errorName: reason && reason.name,
+                        stack: reason && reason.stack
+                    });
+                });
+            }
+ 
+            function showBootFailure() {
+                window.__plpBootTerminal = true;
+                var root = document.getElementById("root");
+                if (!root) return;
+                root.innerHTML =
+                    '<main style="max-width:680px;margin:48px auto;padding:24px;text-align:center;font-family:sans-serif;color:#053463">' +
+                    '<h1 style="font-size:24px">មិនអាចបើកកម្មវិធីបាន</h1>' +
+                    '<p>ការតភ្ជាប់បានផ្អាកពេលកម្មវិធីកំពុងផ្ទុក។ សូមព្យាយាមម្ដងទៀត។</p>' +
+                    '<p><button id="plp-boot-retry" type="button" style="padding:12px 20px;border:0;border-radius:8px;background:#053463;color:white;font:inherit;cursor:pointer">ព្យាយាមម្ដងទៀត</button></p>' +
+                    '<p><a href="/api/update">សម្អាតទិន្នន័យកម្មវិធី</a></p>' +
+                    '<p style="font-size:14px;color:#64748b">សូមធ្វើបច្ចុប្បន្នភាពកម្មវិធីរុករក ប្រសិនបើបញ្ហានៅតែបន្ត។</p>' +
+                    "</main>";
+                var retryButton = document.getElementById("plp-boot-retry");
+                if (retryButton) {
+                    retryButton.onclick = function() {
+                        try {
+                            sessionStorage.removeItem(BOOT_ENTRY_RELOAD_KEY);
+                            sessionStorage.removeItem("plp_bootstrap_recovery_attempted");
+                        } catch (storageError) {}
+                        var separator = location.href.indexOf("?") === -1 ? "?" : "&";
+                        location.replace(
+                            location.href +
+                            separator +
+                            "_plp_boot_manual_retry=" +
+                            String(Date.now())
+                        );
+                    };
+                }
+            }
+ 
+            function runBootRecovery() {
+                if (window.__plpAppBooted || window.__plpBootTerminal) return;
+                try {
+                    if (sessionStorage.getItem("plp_bootstrap_recovery_attempted")) {
+                        // Second failure: the reset ran, the reload happened, and the app
+                        // still will not start. This is the worst outcome we produce and it
+                        // used to be completely invisible — the early return below fired
+                        // before anything was reported, so a fully locked-out user
+                        // generated no telemetry at all. Needs its own guard key because
+                        // the first failure already consumed plp_boot_error_reported.
+                        reportBootError({
+                            message: "application unrecoverable after reset and reload",
+                            errorName: "BootDeadEndError",
+                            reason: "boot-dead-end",
+                            guardKey: "plp_boot_dead_end_reported"
+                        });
+                        showBootFailure();
+                        return;
+                    }
+                    sessionStorage.setItem("plp_bootstrap_recovery_attempted", "1");
+                } catch (storageError) {
+                    return;
+                }
+ 
+                reportBootError({
+                    message: "application boot timed out before recovery",
+                    errorName: "BootTimeoutError",
+                    reason: "boot-wedged"
+                });
+ 
+                var reload = function() {
+                    try {
+                        var url = new URL(location.href);
+                        url.searchParams.set("_plp_boot_recovery", String(Date.now()));
+                        location.replace(url.toString());
+                    } catch (urlError) {
+                        var separator = location.href.indexOf("?") === -1 ? "?" : "&";
+                        location.replace(location.href + separator + "_plp_boot_recovery=" + Date.now());
+                    }
+                };
+                if (typeof Promise === "undefined") {
+                    reload();
+                    return;
+                }
+ 
+                var cleanups = [];
+                try {
+                    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+                        cleanups.push(
+                            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                                return Promise.all(registrations.map(function(registration) {
+                                    return registration.unregister().catch(function() {});
+                                }));
+                            }).catch(function() {})
+                        );
+                    }
+                } catch (swError) {}
+                try {
+                    if (typeof caches !== "undefined" && caches.keys) {
+                        cleanups.push(
+                            caches.keys().then(function(keys) {
+                                return Promise.all(keys.map(function(key) {
+                                    return caches.delete(key);
+                                }));
+                            }).catch(function() {})
+                        );
+                    }
+                } catch (cacheError) {}
+ 
+                Promise.all(cleanups).then(reload, reload);
+            }
+ 
+            // Slow path: nothing booted after 20s. What happens next depends on WHY,
+            // because the two causes need opposite treatment.
+            //
+            //   * Stale/wedged shell — the reason the reset above is so aggressive.
+            //     Everything is served instantly from a bad cache and then nothing
+            //     more happens, so no bytes are moving. Recovered at 20s, exactly as
+            //     before: this path is deliberately unchanged.
+            //   * Genuinely slow connection — bytes are still arriving, the load is
+            //     just not finished. Wiping the caches and reloading would throw away
+            //     a nearly complete download and restart it cold on the same slow
+            //     link, which is the worst thing we could do to the users already
+            //     having the worst time. So we wait, and never touch their cache.
+            //
+            // Resource Timing tells the two apart with evidence instead of guessing
+            // from a timeout, and it is the same measurement the beacons report.
+            var BOOT_DEADLINE_MS = 20000;
+            var PROGRESS_IDLE_MS = 15000;
+            var SLOW_WAIT_CAP_MS = 90000;
+            var lastSeenBytes = 0;
+            // "Bytes went up since last time" needs a previous sample to mean
+            // anything. On the very first check there is none, so comparing against
+            // the initial 0 would read any already-downloaded byte as live progress,
+            // and a long-stalled load would then pose as merely slow.
+            var haveBytesSample = false;
+ 
+            function onBootDeadline() {
+                if (window.__plpAppBooted || window.__plpBootTerminal) return;
+                // A proven entry failure already has a bounded, non-destructive reload
+                // scheduled. Do not allow the generic stale-shell watchdog to race it and
+                // delete good state. If navigation somehow fails, the next check runs
+                // as a bounded, non-destructive navigation watchdog.
+                if (window.__plpBootRetryPending) {
+                    window.__plpBootRetryWatchdogDeferrals =
+                        (window.__plpBootRetryWatchdogDeferrals || 0) + 1;
+                    if (window.__plpBootRetryWatchdogDeferrals < 3) {
+                        window.setTimeout(onBootDeadline, 5000);
+                        return;
+                    }
+                    reportBootError({
+                        message: "entry retry navigation stalled",
+                        errorName: "BootNavigationError",
+                        reason: "boot-entry-failed"
+                    });
+                    showBootFailure();
+                    return;
+                }
+ 
+                var measured = measureBootNetwork();
+                var elapsed = bootElapsed();
+                var advancing = haveBytesSample && measured.bytes > lastSeenBytes;
+                lastSeenBytes = measured.bytes;
+                haveBytesSample = true;
+                // responseEnd only lands when a request finishes, so a single large
+                // chunk crawling in over a slow link can look idle. readyState still
+                // being short of "complete" is independent evidence the browser is
+                // mid-fetch — and a cache-served stale shell reaches "complete".
+                var stillFetching = document.readyState !== "complete" && measured.bytes > 0;
+                var idle = measured.lastEnd > 0 ? elapsed - measured.lastEnd : elapsed;
+ 
+                if (advancing || stillFetching || idle < PROGRESS_IDLE_MS) {
+                    if (elapsed < SLOW_WAIT_CAP_MS) {
+                        reportBootError({
+                            message: "application boot still loading past deadline",
+                            errorName: "BootSlowError",
+                            reason: "slow-network",
+                            measured: measured,
+                            guardKey: "plp_boot_slow_reported"
+                        });
+                        window.__plpBootWatchdog = window.setTimeout(onBootDeadline, 5000);
+                        return;
+                    }
+                    // Out of patience — but this was never a cache problem, so report it
+                    // and leave the load running rather than restarting it from zero.
+                    reportBootError({
+                        message: "application boot exceeded the slow-network ceiling",
+                        errorName: "BootTimeoutError",
+                        reason: "slow-network-giveup",
+                        measured: measured,
+                        guardKey: "plp_boot_giveup_reported"
+                    });
+                    return;
+                }
+ 
+                runBootRecovery();
+            }
+ 
+            // No ES module support (Chrome < 61, Safari < 11): the app cannot run here since
+            // the legacy build was dropped (0.126% of loads, 7 days to 2026-11-24). Say so
+            // once, instead of a cache-wiping recovery reload that cannot help.
+            if (!("noModule" in HTMLScriptElement.prototype)) {
+                reportBootError({
+                    message: "browser lacks ES module support",
+                    errorName: "UnsupportedBrowserError",
+                    reason: "unsupported-browser"
+                });
+                window.__plpBootTerminal = true;
+                var unsupportedRoot = document.getElementById("root");
+                if (unsupportedRoot) {
+                    unsupportedRoot.innerHTML =
+                        '<main style="max-width:680px;margin:48px auto;padding:24px;text-align:center;font-family:sans-serif;color:#053463">' +
+                        '<h1 style="font-size:24px">កម្មវិធីរុករករបស់អ្នកចាស់ពេក</h1>' +
+                        '<p>សូមធ្វើបច្ចុប្បន្នភាពកម្មវិធីរុករក ឬបើកតាម Google Chrome ថ្មី ដើម្បីប្រើ PLP។</p>' +
+                        "</main>";
+                }
+                return;
+            }
+ 
+            window.__plpBootWatchdog = window.setTimeout(onBootDeadline, BOOT_DEADLINE_MS);
+        })();
+    </script>
+</body>
+ 
+</html>
